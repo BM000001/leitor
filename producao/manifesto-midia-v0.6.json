@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "base": "acervo/temporada-dos-herdeiros-v0.5.json",
+  "baseBlobSha": "4f47cb4cd076a4d4c0cedab2eb0018972e345503",
+  "edition": "0.6",
+  "status": "media_package_prepared_locally_not_embedded",
+  "visibilityAtCheck": "public",
+  "deployment": "unchanged",
+  "media": [
+    {
+      "id": "c01-eleanor-piano",
+      "chapter": "c01",
+      "afterText": "Quando ficou sozinha, Eleanor abriu a tampa do piano. Havia uma pequena marca na madeira junto à extremidade direita do teclado, deixada por uma caneca muitos anos antes. Beatrice costumava colocar seu chá naquele lugar, apesar das objeções de Edmund.",
+      "filename": "c01-eleanor-piano.jpg",
+      "sha256": "9a4ad683b84fd746e2125901a58a87577fa33f44fee96c76c620ef640e8587f4",
+      "bytes": 193183,
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "c02-iris-celeste-porcelana",
+      "chapter": "c02",
+      "afterText": "— Créditos — acrescentou Íris, como se a unidade monetária pudesse melhorar a situação.",
+      "filename": "c02-iris-celeste-porcelana.jpg",
+      "sha256": "f46f35628dbef9452e858e7eb7dcc09a884faea7bfe8bf3b1d1999f330173b6e",
+      "bytes": 270756,
+      "dimensions": [
+        1280,
+        853
+      ],
+      "status": "provisional_chibi"
+    }
+  ],
+  "integration": {
+    "mode": "apply local media patch to base JSON or exported backup",
+    "preserveExistingBlocks": true,
+    "preserveBackupState": true,
+    "noOverwrite": true,
+    "testStatus": "local merge tested on fixture with exact anchors, not imported in physical iPhone",
+    "audio": "pending quality and provider validation; no audio field added"
+  },
+  "privacy": "Repository is public; do not merge manuscript or assets into Pages. Confirm intended manuscript privacy before adding new story content."
+}
