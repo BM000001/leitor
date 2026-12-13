@@ -1,0 +1,79 @@
+name: Teste Chatterbox PT-BR
+on:
+  push:
+    branches: [content/temporada-dos-herdeiros]
+    paths: [.github/workflows/teste-chatterbox.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cliente da demonstracao oficial
+        run: python -m pip install 'gradio_client>=1.12,<3' soundfile numpy
+      - name: Sintetizar trecho literario sem truncamento
+        run: |
+          python - <<'PY'
+          import json, pathlib, re, numpy as np, soundfile as sf
+          from gradio_client import Client, handle_file
+          b=json.loads(pathlib.Path('acervo/temporada-dos-herdeiros-v0.5.json').read_text())
+          p=[x['text'] for x in b['chapters'][0]['blocks'] if x['type']=='text']
+          end=p.index('Frederick engasgou com a torrada.')
+          # Exactly the passage used in the approved Afonso sample, plus the following scene paragraphs.
+          raw=['Capítulo um. Eleanor. O preço das coisas bonitas.']+p[:end+1]
+          for para in p[end+1:]:
+              if para=='✦' or len(' '.join(raw).split())>=380: break
+              raw.append(para)
+          raw=[x.replace('180 mil','cento e oitenta mil').replace('Lote 47','Lote quarenta e sete') for x in raw]
+          chunks=[]; buf=''
+          for para in raw:
+              for sentence in re.split(r'(?<=[.!?])\s+',para):
+                  if len(sentence)>290:
+                      words=sentence.split(); short=''
+                      for word in words:
+                          if len(short)+len(word)+1>280:
+                              if buf: chunks.append(buf); buf=''
+                              chunks.append(short); short=''
+                          short=(short+' '+word).strip()
+                      sentence=short
+                  if len(buf)+len(sentence)+2>285:
+                      chunks.append(buf);buf=''
+                  buf=(buf+'\n'+sentence).strip()
+          if buf: chunks.append(buf)
+          assert all(0<len(x)<=285 for x in chunks)
+          client=Client('ResembleAI/Chatterbox-Multilingual-TTS-pt-br',verbose=False)
+          client.view_api()
+          ref=handle_file('https://storage.googleapis.com/chatterbox-demo-samples/mtl-v3-single-language-prompts/pt-br/pt_br_f2.wav')
+          out=pathlib.Path('amostras-chatterbox');out.mkdir(exist_ok=True)
+          (out/'texto.txt').write_text('\n\n'.join(chunks))
+          parts=[];rate=None
+          for i, chunk in enumerate(chunks):
+              print('Segmento',i+1,'de',len(chunks), 'caracteres',len(chunk),flush=True)
+              result=client.predict(chunk,ref,0.5,0.8,42,0.5,api_name='/generate_tts_audio')
+              if isinstance(result,(list,tuple)): result=result[0]
+              if isinstance(result,dict): result=result.get('path')
+              wav,sr=sf.read(result,dtype='float32',always_2d=True)
+              assert len(wav)>sr/2 and np.isfinite(wav).all() and np.max(np.abs(wav))>0.001
+              if rate is None: rate=sr
+              assert rate==sr
+              parts.extend([wav.mean(axis=1),np.zeros(int(sr*.35),dtype=np.float32)])
+              sf.write(out/f'parte-{i+1:02}.wav',wav,sr)
+          combined=np.concatenate(parts)
+          assert len(combined)/rate>60
+          sf.write(out/'chatterbox-narracao.wav',combined,rate)
+          print('Duracao:',len(combined)/rate,'segundos; partes:',len(chunks))
+          PY
+          ffmpeg -hide_banner -loglevel error -i amostras-chatterbox/chatterbox-narracao.wav -codec:a libmp3lame -b:a 96k amostras-chatterbox/chatterbox-narracao.mp3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chatterbox-teste-literario
+          path: amostras-chatterbox/
+          retention-days: 3
+          if-no-files-found: warn
