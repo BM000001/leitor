@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e2422"><title>Leitor</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="bar"><a href="#inicio" class="brand">leitor<span>.</span></a><button id="settings" type="button" aria-label="Configurações">Ajustes</button></header>
+<main id="view" tabindex="-1"></main>
+<nav aria-label="Navegação principal"><a href="#capitulos">Capítulos</a><a href="#audio">Audiolivro</a><a href="#anexos">Anexos</a></nav>
+<dialog id="prefs"><form method="dialog"><div class="heading"><h2>Ajustes</h2><button value="close">Fechar</button></div><label for="theme">Aparência</label><select id="theme"><option value="light">Claro</option><option value="dark">Escuro</option><option value="sepia">Sépia</option></select><label for="fontSize">Tamanho do texto</label><input id="fontSize" type="range" min="16" max="30" step="1"><hr><h3>Acervo local</h3><p>Importe um pacote JSON com capítulos, imagens e anexos. O pacote substitui o acervo atual após confirmação.</p><input type="file" id="import" accept=".json,application/json"><button id="backup" type="button">Exportar acervo e progresso</button><p id="status" role="status"></p></form></dialog>
+<div id="player" hidden><p id="nowPlaying"></p><audio id="audio" controls preload="metadata"></audio><label for="speed">Velocidade</label><select id="speed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></div>
+<script src="./app.js" defer></script>
+</body></html>
