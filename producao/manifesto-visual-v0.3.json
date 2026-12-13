@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "acervoBase": "acervo/temporada-dos-herdeiros-v0.3.json",
+  "status": "arte gerada fora do repositório; incorporação pendente",
+  "visualPolicy": {
+    "format": "romance ilustrado ocasionalmente, nunca quadrinho obrigatório",
+    "audio": "toda informação necessária permanece no texto",
+    "chibi": "preferencialmente Íris, Celeste e ocasionalmente Nilo; demais personagens apenas quando o tom justificar",
+    "art": "ilustrações editoriais independentes, sem texto de interface ou estatísticas; cenas sérias em estilo semirrealista, vinhetas humorísticas em chibi",
+    "continuity": "preservar traços compartilhados entre as gêmeas Íris e Celeste"
+  },
+  "assets": [
+    {
+      "id": "c02-iris-celeste-porcelana",
+      "chapter": "c02",
+      "afterText": "— Créditos — acrescentou Íris, como se a unidade monetária pudesse melhorar a situação.",
+      "filename": "c02-iris-celeste-porcelana.png",
+      "status": "generated_not_embedded",
+      "alt": "Íris comemora a aquisição de fragmentos de porcelana; Celeste observa a compra com uma calculadora.",
+      "caption": "O entusiasmo de Íris. O orçamento de Celeste.",
+      "visualNotes": "Gêmeas ruivas com sardas; Íris de cabelos soltos e avental de artista, Celeste com coque, óculos e colete escuro. Direção provisória."
+    }
+  ]
+}
