@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "Nossa saga — demonstração",
+  "description": "Conteúdo de teste, não é o manuscrito oficial.",
+  "chapters": [
+    {
+      "id": "c01",
+      "title": "Primeira leitura",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Este é um capítulo de exemplo. Importe o manuscrito quando estiver pronto."
+        }
+      ],
+      "annexes": [
+        "a01"
+      ]
+    },
+    {
+      "id": "c02",
+      "title": "Segunda leitura",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Use este capítulo para testar a navegação e o progresso."
+        }
+      ]
+    }
+  ],
+  "annexes": [
+    {
+      "id": "a01",
+      "title": "Exemplo de aprofundamento",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Aqui serão apresentados os conhecimentos associados à história."
+        }
+      ]
+    }
+  ]
+}
