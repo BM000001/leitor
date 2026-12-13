@@ -1,0 +1,53 @@
+name: Teste de narracao Kokoro
+on:
+  push:
+    branches: [content/temporada-dos-herdeiros]
+    paths: [.github/workflows/teste-kokoro.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Dependencias CPU
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install 'kokoro==0.9.4' soundfile
+      - name: Gerar duas amostras
+        run: |
+          python - <<'PY'
+          import json, pathlib, numpy as np, soundfile as sf, torch
+          from kokoro import KPipeline
+          torch.set_num_threads(2)
+          b=json.loads(pathlib.Path('acervo/temporada-dos-herdeiros-v0.5.json').read_text())
+          t=[x['text'] for x in b['chapters'][0]['blocks'] if x['type']=='text']
+          end=t.index('Frederick engasgou com a torrada.')
+          script='Capítulo um. Eleanor. O preço das coisas bonitas.\n\n'+'\n\n'.join(t[:end+1])
+          p=KPipeline(lang_code='p',device='cpu')
+          out=pathlib.Path('amostras');out.mkdir(exist_ok=True)
+          for voice in ('pm_alex','pm_santa'):
+              parts=[]
+              for _,_,audio in p(script,voice=voice,speed=.95,split_pattern=r'\n\s*\n'):
+                  if audio is not None:
+                      parts.extend([audio.detach().cpu().numpy().reshape(-1),np.zeros(4800,dtype=np.float32)])
+              wav=np.concatenate(parts)
+              assert len(wav)>24000*30 and np.isfinite(wav).all() and np.max(np.abs(wav))>.001
+              sf.write(out/(voice+'.wav'),wav,24000)
+              print(voice, len(wav)/24000, 'segundos')
+          PY
+          for x in amostras/*.wav; do ffmpeg -hide_banner -loglevel error -i "$x" -codec:a libmp3lame -b:a 64k "${x%.wav}.mp3"; done
+          rm amostras/*.wav
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kokoro-amostras-ptbr
+          path: amostras/*.mp3
+          retention-days: 3
+          if-no-files-found: error
